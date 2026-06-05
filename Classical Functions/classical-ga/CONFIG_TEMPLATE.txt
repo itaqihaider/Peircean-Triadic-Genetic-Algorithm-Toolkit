@@ -1,0 +1,253 @@
+// ═══════════════════════════════════════════════════════════════════════════
+// TRIADIC GA CONFIGURATION TEMPLATE
+// ═══════════════════════════════════════════════════════════════════════════
+// Copy these values and paste them into triadic_ga.rs (lines 45-82)
+// to adjust the algorithm behavior
+// ═══════════════════════════════════════════════════════════════════════════
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PRESET 1: STRICT (High Quality, Fewer TRUE Solutions)
+// ═══════════════════════════════════════════════════════════════════════════
+// Use when: You want only the BEST solutions classified as TRUE
+// Expected: ~50-70% TRUE rate, very low fitness values
+
+/*
+const EXCELLENT_FITNESS: f32 = 1e-10;
+const GOOD_FITNESS: f32 = 1e-6;
+const POOR_FITNESS: f32 = 50.0;
+const SIGMA_MULTIPLIER_TRUE: f32 = 1.5;
+const SIGMA_MULTIPLIER_LIMIT: f32 = 2.5;
+*/
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PRESET 2: BALANCED (Default - Good Mix)
+// ═══════════════════════════════════════════════════════════════════════════
+// Use when: Standard research/optimization
+// Expected: ~70-90% TRUE rate, excellent results
+
+const EXCELLENT_FITNESS: f32 = 1e-8;
+const GOOD_FITNESS: f32 = 1.0;
+const POOR_FITNESS: f32 = 100.0;
+const SIGMA_MULTIPLIER_TRUE: f32 = 2.0;
+const SIGMA_MULTIPLIER_LIMIT: f32 = 3.0;
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PRESET 3: LENIENT (More TRUE Solutions, Lower Bar)
+// ═══════════════════════════════════════════════════════════════════════════
+// Use when: Testing, or when problem is difficult
+// Expected: ~90%+ TRUE rate, varied quality
+
+/*
+const EXCELLENT_FITNESS: f32 = 1e-6;
+const GOOD_FITNESS: f32 = 10.0;
+const POOR_FITNESS: f32 = 200.0;
+const SIGMA_MULTIPLIER_TRUE: f32 = 2.5;
+const SIGMA_MULTIPLIER_LIMIT: f32 = 3.5;
+*/
+
+// ═══════════════════════════════════════════════════════════════════════════
+// EXPERIMENT DURATION PRESETS
+// ═══════════════════════════════════════════════════════════════════════════
+
+// QUICK TEST (2-5 minutes)
+/*
+const RUNS: usize = 5;
+const MAX_GENERATIONS: usize = 2_000;
+const POPULATION_SIZE: usize = 100;
+const STOP_COUNT: usize = 300;
+*/
+
+// NORMAL (10-20 minutes)
+/*
+const RUNS: usize = 10;
+const MAX_GENERATIONS: usize = 5_000;
+const POPULATION_SIZE: usize = 200;
+const STOP_COUNT: usize = 500;
+*/
+
+// FULL RESEARCH (30-60 minutes) - DEFAULT
+const RUNS: usize = 30;
+const MAX_GENERATIONS: usize = 10_000;
+const POPULATION_SIZE: usize = 200;
+const STOP_COUNT: usize = 500;
+
+// EXTENSIVE (2-3 hours)
+/*
+const RUNS: usize = 50;
+const MAX_GENERATIONS: usize = 20_000;
+const POPULATION_SIZE: usize = 300;
+const STOP_COUNT: usize = 1000;
+*/
+
+// ═══════════════════════════════════════════════════════════════════════════
+// GA OPERATOR PRESETS
+// ═══════════════════════════════════════════════════════════════════════════
+
+// EXPLOITATIVE (Fast convergence, risk of local optima)
+/*
+const CROSSOVER_RATE: f32 = 0.9;
+const MUTATION_RATE: f32 = 0.01;
+const TOURNAMENT_SIZE: usize = 7;
+*/
+
+// BALANCED (Default - Good exploration/exploitation) - DEFAULT
+const CROSSOVER_RATE: f32 = 0.7;
+const MUTATION_RATE: f32 = 0.02;
+const TOURNAMENT_SIZE: usize = 5;
+
+// EXPLORATIVE (Slower, better global search)
+/*
+const CROSSOVER_RATE: f32 = 0.5;
+const MUTATION_RATE: f32 = 0.05;
+const TOURNAMENT_SIZE: usize = 3;
+*/
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PROBLEM-SPECIFIC CONFIGURATIONS
+// ═══════════════════════════════════════════════════════════════════════════
+
+// For different problem dimensions
+// 2D Problem
+/*
+const DIMENSION: usize = 2;
+const BITS_PER_DIMENSION: usize = 16;  // Less precision needed
+*/
+
+// 5D Problem (DEFAULT - F1 function)
+const DIMENSION: usize = 5;
+const BITS_PER_DIMENSION: usize = 32;
+
+// 10D Problem
+/*
+const DIMENSION: usize = 10;
+const BITS_PER_DIMENSION: usize = 32;
+const POPULATION_SIZE: usize = 400;  // Increase for higher dimensions
+*/
+
+// For different search ranges
+// Standard [-10, 10] (DEFAULT)
+const X_MIN: f32 = -10.0;
+const X_MAX: f32 = 10.0;
+
+// Smaller range [-5, 5]
+/*
+const X_MIN: f32 = -5.0;
+const X_MAX: f32 = 5.0;
+*/
+
+// Larger range [-100, 100]
+/*
+const X_MIN: f32 = -100.0;
+const X_MAX: f32 = 100.0;
+const EXCELLENT_FITNESS: f32 = 1e-6;  // Adjust threshold for scale
+*/
+
+// ═══════════════════════════════════════════════════════════════════════════
+// ADVANCED: FINE-TUNING INDIVIDUAL PARAMETERS
+// ═══════════════════════════════════════════════════════════════════════════
+
+// Population Health Monitoring
+const MIN_TRUE_PERCENTAGE: f32 = 0.05;   // Min 5% should be TRUE (0.01 = 1%)
+const MAX_FALSE_PERCENTAGE: f32 = 0.4;   // Alert if >40% FALSE (0.5 = 50%)
+
+// Boundary Tolerance (floating-point precision)
+const X_BOUNDARY_TOLERANCE: f32 = 0.01;  // Small tolerance for boundaries
+
+// Crossover Strategy
+const NUM_CROSSOVER_POINTS: usize = 4;   // 2-6 recommended
+                                          // 2 = simple, 6 = complex
+
+// ═══════════════════════════════════════════════════════════════════════════
+// TROUBLESHOOTING CONFIGURATIONS
+// ═══════════════════════════════════════════════════════════════════════════
+
+// IF: Algorithm converges too fast (premature convergence)
+// THEN: Use this configuration
+/*
+const MUTATION_RATE: f32 = 0.04;          // Increase diversity
+const CROSSOVER_RATE: f32 = 0.9;          // More mixing
+const TOURNAMENT_SIZE: usize = 3;         // Weaker selection pressure
+const STOP_COUNT: usize = 1000;           // More patience
+*/
+
+// IF: Algorithm too slow to converge
+// THEN: Use this configuration
+/*
+const POPULATION_SIZE: usize = 300;       // More individuals
+const TOURNAMENT_SIZE: usize = 7;         // Stronger selection
+const STOP_COUNT: usize = 300;            // Less patience
+const CROSSOVER_RATE: f32 = 0.8;          // More exploitation
+*/
+
+// IF: Too many FALSE solutions (>30%)
+// THEN: Use this configuration
+/*
+const EXCELLENT_FITNESS: f32 = 1e-6;      // More lenient TRUE
+const SIGMA_MULTIPLIER_TRUE: f32 = 2.5;   // Wider TRUE range
+const POOR_FITNESS: f32 = 200.0;          // Higher FALSE threshold
+const MUTATION_RATE: f32 = 0.03;          // More exploration
+*/
+
+// IF: Almost all solutions are TRUE (>95%)
+// THEN: Use this configuration
+/*
+const EXCELLENT_FITNESS: f32 = 1e-10;     // Stricter TRUE
+const SIGMA_MULTIPLIER_TRUE: f32 = 1.5;   // Narrower TRUE range
+const POOR_FITNESS: f32 = 50.0;           // Lower FALSE threshold
+*/
+
+// IF: Need faster execution for testing
+// THEN: Use this configuration
+/*
+const RUNS: usize = 3;
+const MAX_GENERATIONS: usize = 1_000;
+const POPULATION_SIZE: usize = 50;
+const STOP_COUNT: usize = 200;
+const DIMENSION: usize = 2;
+*/
+
+// ═══════════════════════════════════════════════════════════════════════════
+// USAGE INSTRUCTIONS
+// ═══════════════════════════════════════════════════════════════════════════
+
+/*
+1. Choose a preset or individual parameters above
+2. Copy the uncommented lines
+3. Paste into src/triadic_ga.rs replacing lines 45-82
+4. Save the file
+5. Run: cargo run --bin main_triadic
+
+IMPORTANT: Only uncomment ONE preset from each section!
+
+Example: If you want STRICT + QUICK TEST + EXPLORATIVE:
+  - Uncomment PRESET 1 (STRICT)
+  - Uncomment QUICK TEST duration
+  - Uncomment EXPLORATIVE operators
+  - Replace corresponding lines in triadic_ga.rs
+
+TIP: Keep track of which configuration gave best results for your problem!
+*/
+
+// ═══════════════════════════════════════════════════════════════════════════
+// EXPECTED RESULTS BY CONFIGURATION
+// ═══════════════════════════════════════════════════════════════════════════
+
+/*
+STRICT + EXPLOITATIVE:
+  - Success rate: 50-70%
+  - Best fitness: < 1e-9
+  - Time: Fast convergence
+  - Quality: Very high
+
+BALANCED + BALANCED:
+  - Success rate: 70-90%
+  - Best fitness: < 1e-7
+  - Time: Medium convergence
+  - Quality: High (RECOMMENDED)
+
+LENIENT + EXPLORATIVE:
+  - Success rate: 90%+
+  - Best fitness: < 1e-5
+  - Time: Slow convergence
+  - Quality: Medium-high
+*/

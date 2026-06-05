@@ -1,0 +1,10 @@
+[package]
+name = "triadic_paper_common"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+benchmark_common = { path = "../benchmark_common" }
+rand = "0.8"
+plotters = { version = "0.3", default-features = false, features = ["bitmap_backend", "bitmap_encoder", "line_series", "ttf"] }
+triadic_rust = { path = "../Triadic_Rust-main" }

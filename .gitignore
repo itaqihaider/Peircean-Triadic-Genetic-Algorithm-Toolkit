@@ -1,0 +1,23 @@
+# Rust build output
+**/target/
+
+# Cargo lock (optional — remove this line if you want to lock deps)
+# Cargo.lock
+
+# IDE / editor
+.idea/
+.vscode/
+*.swp
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+.~lock.*
+
+# Generated graphs / logs (optional — remove lines if you want to keep these)
+*.png
+*.log
+
+# Word doc (optional — remove if you want Run_Commands_Guide.docx on GitHub)
+# Run_Commands_Guide.docx

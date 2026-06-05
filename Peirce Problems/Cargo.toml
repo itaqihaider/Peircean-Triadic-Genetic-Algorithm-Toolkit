@@ -1,0 +1,54 @@
+[package]
+name = "peirce-tsp"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "peirce_tsp"
+path = "src/lib.rs"
+
+# ── Simple (no triadic) ──────────────────────────────────────────────────────
+[[bin]]
+name = "peirce_tsp"
+path = "src/main_peirce_tsp.rs"
+
+[[bin]]
+name = "peirce_jssp"
+path = "src/main_peirce_jssp.rs"
+
+[[bin]]
+name = "peirce_qap"
+path = "src/main_peirce_qap.rs"
+
+# ── Triadic ──────────────────────────────────────────────────────────────────
+[[bin]]
+name = "peirce_triadic_tsp"
+path = "src/main_peirce_triadic_tsp.rs"
+
+[[bin]]
+name = "peirce_triadic_jssp"
+path = "src/main_peirce_triadic_jssp.rs"
+
+[[bin]]
+name = "peirce_triadic_qap"
+path = "src/main_peirce_triadic_qap.rs"
+
+# ── Triadic paper suites ─────────────────────────────────────────────────────
+[[bin]]
+name = "peirce_triadic_tsp_paper"
+path = "src/main_peirce_paper.rs"
+
+[[bin]]
+name = "peirce_triadic_jssp_paper"
+path = "src/main_jssp_paper.rs"
+
+[[bin]]
+name = "peirce_triadic_qap_paper"
+path = "src/main_qap_paper.rs"
+
+[dependencies]
+benchmark_common = { path = "../benchmark_common" }
+rand = "0.8"
+triadic_paper_common = { path = "../triadic_paper_common" }
+triadic_rust = { path = "../Triadic_Rust-main" }
+plotters = { version = "0.3", default-features = false, features = ["bitmap_backend", "bitmap_encoder", "line_series", "ttf"] }

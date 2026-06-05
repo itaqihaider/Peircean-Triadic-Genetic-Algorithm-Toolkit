@@ -1,0 +1,17 @@
+[package]
+name = "persian-ga"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "peircean_ga"
+path = "src/main.rs"
+
+[[bin]]
+name = "triadic_peircean_ga"
+path = "src/main_triadic_peircean.rs"
+
+[dependencies]
+benchmark_common = { path = "../benchmark_common" }
+rand = "0.8"
+triadic_rust = { path = "../Triadic_Rust-main" }

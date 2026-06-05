@@ -1,0 +1,9 @@
+[package]
+name = "triadic_dataset"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+triadic_rust = {git = "https://github.com/chusama24/Triadic_Rust", branch = "main"}
+csv = "1.1.2"
+rand = "0.8.5"

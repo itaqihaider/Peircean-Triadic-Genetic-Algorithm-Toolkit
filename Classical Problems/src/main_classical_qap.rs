@@ -1,0 +1,328 @@
+use plotters::prelude::*;
+use rand::seq::SliceRandom;
+use rand::Rng;
+
+const N: usize = 12;
+const POPULATION_SIZE: usize = 600;
+const MAX_GENERATIONS: usize = 2000;
+const STAGNATION_LIMIT: usize = 500;
+const RUNS: usize = 20;
+const OPTIMAL: u64 = 1652;
+const OPTIMAL_EPS: f64 = 0.5;
+
+fn had12_dist() -> [[u32; N]; N] {
+    [
+        [0,1,2,2,3,4,4,5,3,5,6,7],
+        [1,0,1,1,2,3,3,4,2,4,5,6],
+        [2,1,0,2,1,2,2,3,1,3,4,5],
+        [2,1,2,0,1,2,2,3,3,3,4,5],
+        [3,2,1,1,0,1,1,2,2,2,3,4],
+        [4,3,2,2,1,0,2,3,3,1,2,3],
+        [4,3,2,2,1,2,0,1,3,1,2,3],
+        [5,4,3,3,2,3,1,0,4,2,1,2],
+        [3,2,1,3,2,3,3,4,0,4,5,6],
+        [5,4,3,3,2,1,1,2,4,0,1,2],
+        [6,5,4,4,3,2,2,1,5,1,0,1],
+        [7,6,5,5,4,3,3,2,6,2,1,0],
+    ]
+}
+
+fn had12_flow() -> [[u32; N]; N] {
+    [
+        [0,3,4,6,8,5,6,6,5,1,4,6],
+        [3,0,6,3,7,9,9,2,2,7,4,7],
+        [4,6,0,2,6,4,4,4,2,6,3,6],
+        [6,3,2,0,5,5,3,3,9,4,3,6],
+        [8,7,6,5,0,4,3,4,5,7,6,7],
+        [5,9,4,5,4,0,8,5,5,5,7,5],
+        [6,9,4,3,3,8,0,6,8,4,6,7],
+        [6,2,4,3,4,5,6,0,1,5,5,3],
+        [5,2,2,9,5,5,8,1,0,4,5,2],
+        [1,7,6,4,7,5,4,5,4,0,7,7],
+        [4,4,3,3,6,7,6,5,5,7,0,9],
+        [6,7,6,6,7,5,7,3,2,7,9,0],
+    ]
+}
+
+fn qap_cost(perm: &[u8], dist: &[[u32; N]; N], flow: &[[u32; N]; N]) -> u64 {
+    let mut cost = 0u64;
+    for i in 0..N {
+        for j in 0..N {
+            cost += flow[perm[i] as usize][perm[j] as usize] as u64 * dist[i][j] as u64;
+        }
+    }
+    cost
+}
+
+fn random_perm(rng: &mut impl Rng) -> Vec<u8> {
+    let mut p: Vec<u8> = (0..N as u8).collect();
+    p.shuffle(rng);
+    p
+}
+
+#[derive(Clone)]
+struct Individual {
+    perm: Vec<u8>,
+    cost: u64,
+}
+
+fn novel_crossover(p1: &[u8], p2: &[u8]) -> Vec<u8> {
+    let mut offspring = vec![0u8; N];
+    let mut used = [false; N];
+    let mut left = 0usize;
+    let mut right = N - 1;
+    let mut s1 = 0usize;
+    let mut s2 = N;
+
+    while left <= right {
+        while s1 < N {
+            let g = p1[s1] as usize;
+            s1 += 1;
+            if !used[g] {
+                offspring[left] = g as u8;
+                used[g] = true;
+                left += 1;
+                break;
+            }
+        }
+        if left > right { break; }
+        loop {
+            if s2 == 0 { break; }
+            s2 -= 1;
+            let g = p2[s2] as usize;
+            if !used[g] {
+                offspring[right] = g as u8;
+                used[g] = true;
+                if right == 0 { break; }
+                right -= 1;
+                break;
+            }
+        }
+    }
+    offspring
+}
+
+fn intelligent_mutation(perm: &mut Vec<u8>, dist: &[[u32; N]; N], flow: &[[u32; N]; N], rng: &mut impl Rng) {
+    let mut max_prod = 0u64;
+    let mut max_k = 0usize;
+    for k in 0..N - 1 {
+        let prod = flow[perm[k] as usize][perm[k + 1] as usize] as u64
+            * dist[k][k + 1] as u64;
+        if prod > max_prod {
+            max_prod = prod;
+            max_k = k;
+        }
+    }
+    let swap_pos = rng.gen_range(0..N);
+    perm.swap(max_k + 1, swap_pos);
+}
+
+fn stochastic_remainder_select(pop: &[Individual], rng: &mut impl Rng) -> Vec<usize> {
+    let max_cost = pop.iter().map(|i| i.cost).max().unwrap();
+    let fitnesses: Vec<f64> = pop.iter().map(|i| (max_cost - i.cost + 1) as f64).collect();
+    let avg = fitnesses.iter().sum::<f64>() / fitnesses.len() as f64;
+
+    let mut indices = Vec::with_capacity(pop.len());
+    let mut fracs: Vec<(usize, f64)> = Vec::new();
+
+    for (i, &fit) in fitnesses.iter().enumerate() {
+        let ratio = fit / avg;
+        let int_part = ratio.floor() as usize;
+        let frac = ratio - int_part as f64;
+        for _ in 0..int_part {
+            indices.push(i);
+        }
+        fracs.push((i, frac));
+    }
+
+    fracs.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap());
+    while indices.len() < pop.len() {
+        for &(i, frac) in &fracs {
+            if rng.gen::<f64>() < frac {
+                indices.push(i);
+                if indices.len() >= pop.len() { break; }
+            }
+        }
+        if indices.len() < pop.len() / 2 {
+            for &(i, _) in &fracs {
+                indices.push(i);
+                if indices.len() >= pop.len() { break; }
+            }
+        }
+    }
+    indices.truncate(pop.len());
+    indices.shuffle(rng);
+    indices
+}
+
+struct RunResult {
+    fitness_history: Vec<f64>,
+    stagnation_points: Vec<usize>,
+    best: u64,
+}
+
+fn run_once(
+    dist: &[[u32; N]; N],
+    flow: &[[u32; N]; N],
+    max_gen: usize,
+    rng: &mut impl Rng,
+) -> RunResult {
+    let mut pop: Vec<Individual> = (0..POPULATION_SIZE)
+        .map(|_| {
+            let p = random_perm(rng);
+            let c = qap_cost(&p, dist, flow);
+            Individual { perm: p, cost: c }
+        })
+        .collect();
+
+    let mut best_ever = pop.iter().map(|i| i.cost).min().unwrap();
+    let mut fitness_history = vec![best_ever as f64];
+    let mut stagnation_points = Vec::new();
+    let mut stagnation = 0usize;
+
+    for gen in 1..=max_gen {
+        let parent_indices = stochastic_remainder_select(&pop, rng);
+
+        let mut i = 0;
+        while i + 1 < parent_indices.len() {
+            let p1_idx = parent_indices[i];
+            let p2_idx = parent_indices[i + 1];
+            i += 2;
+
+            let mut child_perm = novel_crossover(&pop[p1_idx].perm, &pop[p2_idx].perm);
+            intelligent_mutation(&mut child_perm, dist, flow, rng);
+            let child_cost = qap_cost(&child_perm, dist, flow);
+
+            if child_cost < pop[p1_idx].cost {
+                pop[p1_idx] = Individual { perm: child_perm, cost: child_cost };
+            }
+        }
+
+        let gen_best = pop.iter().map(|i| i.cost).min().unwrap();
+        if gen_best < best_ever {
+            best_ever = gen_best;
+            stagnation = 0;
+        } else {
+            stagnation += 1;
+            if stagnation == 1 { stagnation_points.push(gen); }
+        }
+        fitness_history.push(best_ever as f64);
+
+        if stagnation >= STAGNATION_LIMIT { break; }
+        if gen % 200 == 0 {
+            println!("    Gen {:4} | Best: {}", gen, best_ever);
+        }
+    }
+
+    RunResult { fitness_history, stagnation_points, best: best_ever }
+}
+
+fn plot_convergence(results: &[RunResult], filename: &str, title: &str) {
+    let histories: Vec<Vec<f64>> = results
+        .iter()
+        .map(|r| r.fitness_history.clone())
+        .collect();
+    benchmark_common::plots::plot_convergence_dual(
+        &histories,
+        filename,
+        title,
+        OPTIMAL as f64,
+        "Cost",
+        benchmark_common::plots::y_span::QAP,
+    );
+}
+
+fn plot_stagnation(results: &[RunResult], filename: &str, title: &str) {
+    let root = BitMapBackend::new(filename, (1200, 800)).into_drawing_area();
+    root.fill(&WHITE).unwrap();
+    root.titled(title, ("monospace", 22).into_font()).ok();
+    let mut data: Vec<(usize, usize)> = Vec::new();
+    for (run, r) in results.iter().enumerate() {
+        for &g in &r.stagnation_points { data.push((g, run)); }
+    }
+    if data.is_empty() { return; }
+    let max_gen = data.iter().map(|(g, _)| *g).max().unwrap_or(1);
+    let mut chart = ChartBuilder::on(&root).margin(20).x_label_area_size(80).y_label_area_size(100)
+        .build_cartesian_2d(0usize..max_gen, 0usize..results.len()).unwrap();
+    chart.configure_mesh().label_style(("monospace", 14).into_font())
+        .x_desc("Generation").y_desc("Run").draw().ok();
+    chart.draw_series(data.iter().map(|(g, r)| Circle::new((*g, *r), 4, RED.filled()))).unwrap();
+    root.present().unwrap();
+    println!("Saved: {}", filename);
+}
+
+fn main() {
+    let runs_n = benchmark_common::paper_runs(RUNS);
+    let max_gen = benchmark_common::paper_max_generations(MAX_GENERATIONS);
+    benchmark_common::print_paper_config(runs_n, max_gen, 0);
+
+    println!("\n=== Simple Classical GA for QAP (Paper Params, No Triadic) ===");
+    println!("Paper: Alfaifi & Daadaa (2022) | Instance: Had12 (12x12) | Optimal: {}", OPTIMAL);
+    println!("Pop:600 | Gen:2000 | Novel Crossover | Intelligent Mutation");
+    println!("Stochastic Remainder Selection | Steady-State | Runs:{}", runs_n);
+    println!("================================================================\n");
+
+    let dist = had12_dist();
+    let flow = had12_flow();
+    let mut all: Vec<RunResult> = Vec::new();
+    let mut bests: Vec<u64> = Vec::new();
+
+    let mut gens_to_opt: Vec<Option<usize>> = Vec::new();
+    let mut gens_executed: Vec<usize> = Vec::new();
+
+    for run in 0..runs_n {
+        let mut rng = rand::thread_rng();
+        let r = run_once(&dist, &flow, max_gen, &mut rng);
+        let gen_opt = benchmark_common::scan_gen_to_optimal(
+            &r.fitness_history,
+            OPTIMAL as f64,
+            OPTIMAL_EPS,
+        );
+        let gens_run = benchmark_common::generations_executed(&r.fitness_history);
+        let gen_str = gen_opt
+            .map(|g| g.to_string())
+            .unwrap_or_else(|| "—".to_string());
+        println!(
+            "  Run {:2}/{} | Best: {} | Gen@ε-opt: {} | Gens run: {}",
+            run + 1,
+            runs_n,
+            r.best,
+            gen_str,
+            gens_run
+        );
+        bests.push(r.best);
+        all.push(r);
+        gens_to_opt.push(gen_opt);
+        gens_executed.push(gens_run);
+    }
+
+    let mean = bests.iter().map(|&b| b as f64).sum::<f64>() / bests.len() as f64;
+    let min = *bests.iter().min().unwrap();
+    let max = *bests.iter().max().unwrap();
+    let std_dev = (bests.iter().map(|&b| (b as f64 - mean).powi(2)).sum::<f64>() / bests.len() as f64).sqrt();
+
+    println!("\n================================================================");
+    println!("SIMPLE CLASSICAL GA (NO TRIADIC) QAP — {} Runs", runs_n);
+    println!("================================================================");
+    println!("Optimal:    {}", OPTIMAL);
+    println!("Best:       {}", min);
+    println!("Worst:      {}", max);
+    println!("Mean:       {:.2}", mean);
+    println!("Std Dev:    {:.2}", std_dev);
+    println!("Paper GA:   best=1652 (APD=0%)");
+    println!("================================================================\n");
+
+    benchmark_common::print_convergence_speed_summary(
+        OPTIMAL as f64,
+        OPTIMAL_EPS,
+        &gens_to_opt,
+        &gens_executed,
+        max_gen,
+        "Alfaifi & Daadaa (2022) Had12 QAP",
+    );
+
+    plot_convergence(&all, "simple_classical_qap_paper_convergence.png",
+        "Simple Classical GA QAP — Had12 Convergence");
+    plot_stagnation(&all, "simple_classical_qap_paper_stagnation.png",
+        "Simple Classical GA QAP — Had12 Stagnation");
+}
