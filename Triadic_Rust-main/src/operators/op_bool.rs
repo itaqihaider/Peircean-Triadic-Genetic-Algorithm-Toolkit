@@ -5,31 +5,23 @@ use crate::t_enum::Degree;
 
 use super::triadic_op::{TriadicLogicalOp, TriadicRelationalOp};
 
-
 impl TriadicLogicalOp for TBool {
-
-
     fn tand_1<B: Ttypes + Copy>(self, v2: B) -> Triadic {
         let temp = self.get_degree();
         let t_val = temp.get_value();
 
         match t_val {
-            Degree::T => {
-
-
-                v2.get_degree()
-            }
+            Degree::T => v2.get_degree(),
             Degree::L => {
                 if v2.get_degree().get_value() == Degree::F {
                     v2.get_degree()
                 } else {
                     self.get_degree()
                 }
-            },
+            }
             Degree::F => self.get_degree(),
         }
     }
-
 
     fn tand_2<B: Ttypes + Copy>(self, v2: B) -> Triadic {
         let temp = self.get_degree();
@@ -48,7 +40,6 @@ impl TriadicLogicalOp for TBool {
         }
     }
 
-
     fn tand_3<B: Ttypes + Copy>(self, v2: B) -> Triadic {
         let temp = self.get_degree();
         let t_val = temp.get_value();
@@ -66,32 +57,24 @@ impl TriadicLogicalOp for TBool {
         }
     }
 
-
     fn tand<B: Ttypes + Copy>(self, v2: B) -> Triadic {
-
         let mut t1 = Self::default();
         t1.set_degree(self.tand_1(v2));
-
 
         let mut t2 = Self::default();
         t2.set_degree(self.tand_2(v2));
 
-
         let mut t3 = Self::default();
         t3.set_degree(self.tand_3(v2));
-
 
         let mut t4 = Self::default();
         t4.set_degree(t1.tand_3(t2));
 
-
         let mut t5 = Self::default();
         t5.set_degree(t1.tand_3(t3));
 
-
         let mut t6 = Self::default();
         t6.set_degree(t2.tand_3(t3));
-
 
         let mut t7 = Self::default();
         t7.set_degree(t4.tand_3(t5));
@@ -99,7 +82,6 @@ impl TriadicLogicalOp for TBool {
         let t8 = t6.tand_3(t7);
         return t8;
     }
-
 
     fn tor_1<B: Ttypes + Copy>(self, v2: B) -> Triadic {
         let temp = self.get_degree();
@@ -118,7 +100,6 @@ impl TriadicLogicalOp for TBool {
         }
     }
 
-
     fn tor_2<B: Ttypes + Copy>(self, v2: B) -> Triadic {
         let temp = self.get_degree();
         let t_val = temp.get_value();
@@ -135,7 +116,6 @@ impl TriadicLogicalOp for TBool {
             Degree::F => v2.get_degree(),
         }
     }
-
 
     fn tor_3<B: Ttypes + Copy>(self, v2: B) -> Triadic {
         let temp = self.get_degree();
@@ -154,32 +134,24 @@ impl TriadicLogicalOp for TBool {
         }
     }
 
-
     fn tor<B: Ttypes + Copy + Copy>(self, v2: B) -> Triadic {
-
         let mut t1 = Self::default();
         t1.set_degree(self.tor_1(v2));
-
 
         let mut t2 = Self::default();
         t2.set_degree(self.tor_2(v2));
 
-
         let mut t3 = Self::default();
         t3.set_degree(self.tor_3(v2));
-
 
         let mut t4 = Self::default();
         t4.set_degree(t1.tor_3(t2));
 
-
         let mut t5 = Self::default();
         t5.set_degree(t1.tor_3(t3));
 
-
         let mut t6 = Self::default();
         t6.set_degree(t2.tor_3(t3));
-
 
         let mut t7 = Self::default();
         t7.set_degree(t4.tor_3(t5));
@@ -188,19 +160,17 @@ impl TriadicLogicalOp for TBool {
         return t8;
     }
 
-
     fn tnot_1(self) -> Triadic {
         match self.get_degree().get_value() {
             Degree::T => Triadic::new(Degree::F),
-            _ => Triadic::new(Degree::T),
+            Degree::L => Triadic::new(Degree::L),
+            Degree::F => Triadic::new(Degree::T),
         }
     }
-
 
     fn tnot_2(self) -> Triadic {
         Triadic::new(Degree::L)
     }
-
 
     fn tnot_3(self) -> Triadic {
         match self.get_degree().get_value() {
@@ -209,7 +179,6 @@ impl TriadicLogicalOp for TBool {
             Degree::F => Triadic::new(Degree::T),
         }
     }
-
 
     fn tnot_4(self) -> Triadic {
         match self.get_degree().get_value() {
@@ -221,8 +190,6 @@ impl TriadicLogicalOp for TBool {
 }
 
 impl TriadicRelationalOp for TBool {
-
-
     fn tlt_1(self, v2: Self) -> Self {
         let mut obj = Self::default();
         let temp = self.tand_1(v2);
@@ -246,7 +213,6 @@ impl TriadicRelationalOp for TBool {
         }
         return obj;
     }
-
 
     fn tlt_2(self, v2: Self) -> Self {
         let mut obj = Self::default();
@@ -272,7 +238,6 @@ impl TriadicRelationalOp for TBool {
         return obj;
     }
 
-
     fn tlt_3(self, v2: Self) -> Self {
         let mut obj = Self::default();
         let temp = self.tand_3(v2);
@@ -296,7 +261,6 @@ impl TriadicRelationalOp for TBool {
         }
         return obj;
     }
-
 
     fn tlt(self, v2: Self) -> Self {
         let mut obj = Self::default();
@@ -322,7 +286,6 @@ impl TriadicRelationalOp for TBool {
         return obj;
     }
 
-
     fn teq_1(self, v2: Self) -> Self {
         let mut obj = Self::default();
         let temp = self.tand_1(v2);
@@ -346,7 +309,6 @@ impl TriadicRelationalOp for TBool {
         }
         return obj;
     }
-
 
     fn teq_2(self, v2: Self) -> Self {
         let mut obj = Self::default();
@@ -372,7 +334,6 @@ impl TriadicRelationalOp for TBool {
         return obj;
     }
 
-
     fn teq_3(self, v2: Self) -> Self {
         let mut obj = Self::default();
         let temp = self.tand_3(v2);
@@ -396,7 +357,6 @@ impl TriadicRelationalOp for TBool {
         }
         return obj;
     }
-
 
     fn teq(self, v2: Self) -> Self {
         let mut obj = Self::default();
@@ -423,7 +383,6 @@ impl TriadicRelationalOp for TBool {
         return obj;
     }
 
-
     fn tgt_1(self, v2: Self) -> Self {
         let mut obj = Self::default();
         let temp = self.tand_1(v2);
@@ -447,7 +406,6 @@ impl TriadicRelationalOp for TBool {
         }
         return obj;
     }
-
 
     fn tgt_2(self, v2: Self) -> Self {
         let mut obj = Self::default();
@@ -473,7 +431,6 @@ impl TriadicRelationalOp for TBool {
         return obj;
     }
 
-
     fn tgt_3(self, v2: Self) -> Self {
         let mut obj = Self::default();
         let temp = self.tand_3(v2);
@@ -497,7 +454,6 @@ impl TriadicRelationalOp for TBool {
         }
         return obj;
     }
-
 
     fn tgt(self, v2: Self) -> Self {
         let mut obj = Self::default();
@@ -524,7 +480,6 @@ impl TriadicRelationalOp for TBool {
         return obj;
     }
 
-
     fn tgeq_1(self, v2: Self) -> Self {
         let mut obj = Self::default();
         let temp = self.tand_1(v2);
@@ -548,7 +503,6 @@ impl TriadicRelationalOp for TBool {
         }
         return obj;
     }
-
 
     fn tgeq_2(self, v2: Self) -> Self {
         let mut obj = Self::default();
@@ -574,7 +528,6 @@ impl TriadicRelationalOp for TBool {
         return obj;
     }
 
-
     fn tgeq_3(self, v2: Self) -> Self {
         let mut obj = Self::default();
         let temp = self.tand_3(v2);
@@ -598,7 +551,6 @@ impl TriadicRelationalOp for TBool {
         }
         return obj;
     }
-
 
     fn tgeq(self, v2: Self) -> Self {
         let mut obj = Self::default();

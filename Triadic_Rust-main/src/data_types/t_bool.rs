@@ -1,5 +1,5 @@
-use crate::data_types::triadic_type::Ttypes;
 use super::triadic::Triadic;
+use crate::data_types::triadic_type::Ttypes;
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 pub struct TBool {
@@ -21,7 +21,10 @@ impl TBool {
     }
 
     pub fn copy(&self) -> Self {
-        TBool { value: self.value, deg: self.deg }
+        TBool {
+            value: self.value,
+            deg: self.deg,
+        }
     }
 }
 

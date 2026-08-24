@@ -20,18 +20,16 @@ pub fn create_confusion_matrix(
     let mut temp_index = 0;
     for r in actual.iter() {
         match r {
-            RDataType::String(v) => {
-                match key_map.get(&v.get_value()) {
-                    Some(_val) => {
-                        continue;
-                    }
-                    None => {
-                        key_map.insert(v.get_value(), temp_index);
-
-                        temp_index += 1;
-                    }
+            RDataType::String(v) => match key_map.get(&v.get_value()) {
+                Some(_val) => {
+                    continue;
                 }
-            }
+                None => {
+                    key_map.insert(v.get_value(), temp_index);
+
+                    temp_index += 1;
+                }
+            },
             RDataType::Char(c) => {
                 let v = c.get_value().to_string();
                 match key_map.get(&v) {
@@ -67,7 +65,6 @@ pub fn create_confusion_matrix(
     for (k, v) in key_map.iter() {
         println!("Key: {}, Value: {}", k, v);
     }
-
 
     let size = (temp_index as usize) * 3;
     let mut cm: Vec<Vec<i32>> = Vec::with_capacity(size);
@@ -156,7 +153,6 @@ pub fn get_indices(
     for k in keys {
         let mut count = 0;
         match limit_indices.get_mut(k) {
-
             Some(selected_vector) => {
                 let req = match required_count.get(k) {
                     Some(v) => *v as i32,
@@ -171,11 +167,8 @@ pub fn get_indices(
                         break;
                     }
                     match get_random_value(&selected_vector.clone()) {
-
                         Some((v, val_index)) => match new.get_mut(k) {
-
                             Some(vec) => {
-
                                 vec.push(*v);
                                 count += 1;
                                 selected_vector.remove(val_index);
@@ -204,7 +197,7 @@ pub fn resolve_limit(
     d: char,
     percentage: f32,
     auto: bool,
-    op_type: i32
+    op_type: i32,
 ) -> Result<(Vec<Vec<i32>>, HashMap<String, i32>, TArray<TString>), String> {
     if d.to_ascii_lowercase() != 't' && d.to_ascii_lowercase() != 'f' {
         return Err("Selected degree is not acceptable.".to_string());
@@ -373,7 +366,6 @@ pub fn resolve_limit(
     }
     predicted.set_vector(predict.clone());
 
-
     let (matrix, labels) = create_confusion_matrix(&actual, &predicted);
     return Ok((matrix, labels, predicted));
 }
@@ -447,7 +439,6 @@ pub fn calculate_recall(cm: Vec<Vec<i32>>) -> f32 {
     r
 }
 
-
 pub fn calculate_semi_triadic_accuracy(cm: Vec<Vec<i32>>) -> f32 {
     let mut denominator = 0.0;
     let mut numerator = 0 as f32;
@@ -471,7 +462,6 @@ pub fn calculate_semi_triadic_accuracy(cm: Vec<Vec<i32>>) -> f32 {
     }
     a
 }
-
 
 pub fn calculate_semi_triadic_precision(cm: Vec<Vec<i32>>) -> f32 {
     let mut numerator = 0.0;
@@ -506,14 +496,12 @@ pub fn calculate_semi_triadic_recall(cm: Vec<Vec<i32>>) -> f32 {
     denominator += cm[0][3] as f32;
     denominator += cm[4][3] as f32;
 
-
     let r = numerator / denominator;
     if denominator == 0.0 {
         return 0.0;
     }
     r
 }
-
 
 pub fn calculate_rate_of_learning(cm: Vec<Vec<i32>>) -> f32 {
     let mut denominator = 0.0;

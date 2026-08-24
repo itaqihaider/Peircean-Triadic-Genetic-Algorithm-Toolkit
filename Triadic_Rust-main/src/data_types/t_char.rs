@@ -1,5 +1,5 @@
-use crate::data_types::triadic_type::Ttypes;
 use super::triadic::Triadic;
+use crate::data_types::triadic_type::Ttypes;
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 pub struct TChar {
@@ -21,7 +21,10 @@ impl TChar {
     }
 
     pub fn copy(&self) -> Self {
-        TChar { value: self.value, deg: self.deg }
+        TChar {
+            value: self.value,
+            deg: self.deg,
+        }
     }
 }
 

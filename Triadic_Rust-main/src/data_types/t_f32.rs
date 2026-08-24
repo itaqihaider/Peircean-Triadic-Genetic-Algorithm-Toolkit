@@ -1,5 +1,5 @@
-use crate::data_types::triadic_type::Ttypes;
 use super::triadic::Triadic;
+use crate::data_types::triadic_type::Ttypes;
 
 #[derive(Clone, Copy, PartialEq)]
 pub struct TF32 {
@@ -21,13 +21,19 @@ impl TF32 {
     }
 
     pub fn copy(&self) -> Self {
-        TF32 { value: self.value, deg: self.deg }
+        TF32 {
+            value: self.value,
+            deg: self.deg,
+        }
     }
 }
 
 impl Default for TF32 {
     fn default() -> Self {
-        Self { value: 0.0, deg: Triadic::default() }
+        Self {
+            value: 0.0,
+            deg: Triadic::default(),
+        }
     }
 }
 

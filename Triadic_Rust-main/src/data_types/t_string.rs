@@ -1,5 +1,5 @@
-use crate::data_types::triadic_type::Ttypes;
 use super::triadic::Triadic;
+use crate::data_types::triadic_type::Ttypes;
 
 #[derive(Clone, PartialEq, Eq, Hash)]
 pub struct TString {

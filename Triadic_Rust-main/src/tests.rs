@@ -2,7 +2,6 @@ use crate::data_structures::t_array::TArray;
 use crate::data_structures::t_row::{RDataType, TRow};
 use crate::data_structures::t_table::Ttable;
 use crate::data_types::t_char::TChar;
-use std::str::FromStr;
 use crate::data_types::t_f32::TF32;
 use crate::data_types::t_i32::TI32;
 use crate::data_types::t_i8::TI8;
@@ -15,7 +14,7 @@ use crate::t_enum::{
 };
 use crate::t_print::Print;
 use crate::type_cast::{convertto_i32, convertto_string};
-
+use std::str::FromStr;
 
 #[test]
 fn test1() {
